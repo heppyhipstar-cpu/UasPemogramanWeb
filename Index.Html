@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SIM Karyawan & Makalah</title>
+<style>
+/* ===== STYLE ===== */
+body {
+    margin: 0;
+    font-family: Segoe UI, sans-serif;
+    background: #f4f7fb;
+}
+
+header {
+    background: #0a2a43;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+header img.logo {
+    width: 70px;
+    vertical-align: middle;
+}
+
+nav {
+    background: #123d5a;
+    padding: 10px;
+    text-align: center;
+}
+
+nav button {
+    background: none;
+    border: none;
+    color: white;
+    margin: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+nav button:hover {
+    text-decoration: underline;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    width: 250px;
+    text-align: center;
+    font-size: 16px;
+    border-radius: 10px;
+    display: inline-block;
+    margin: 10px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+
+button {
+    background: #0a2a43;
+    color: white;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th {
+    background: #0a2a43;
+    color: white;
+}
+
+td, th {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.hidden { display: none; }
+
+ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+ul li {
+    background: #fff;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 5px;
+}
+
+ul li button {
+    background: #0a2a43;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+/* ========== GRID STYLES FOR DASHBOARD ========== */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.card img {
+    width: 30px;
+    vertical-align: middle;
+    margin-bottom: 5px;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <img src="https://upload.wikimedia.org/wikipedia/id/0/07/Logo-UMT-Universitas-Muhammadiyah-Tangerang-Original.png" class="logo" alt="Logo">
+    <span style="vertical-align: middle; font-size: 24px;">Sistem Informasi Karyawan & Makalah</span>
+</header>
+
+<nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('formKaryawan')">Input Karyawan</button>
+    <button onclick="showSection('dataKaryawan')">Data Karyawan</button>
+    <button onclick="showSection('formMakalah')">Input Makalah</button>
+</nav>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+    <h2>Dashboard</h2>
+    <div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+
+        <!-- FAKULTAS -->
+        <div class="card" style="background:#0a82b1; color:white; padding: 15px; border-radius: 8px; font-size: 14px;">
+            <img src="https://img.icons8.com/ios-filled/50/ffffff/graduation-cap.png" alt="Fakultas">
+            <b>Prodi :</b> Manajemen
+        </div>
+
+        <!-- TOTAL KARYAWAN -->
+        <div class="card" style="background:#0a2a43; color:white; padding: 15px; border-radius: 8px; font-size: 14px;">
+            <img src="https://cdn-icons-png.flaticon.com/512/5580/5580956.png" alt="Karyawan">
+            Total Karyawan: <span id="totalKaryawan">0</span>
+        </div>
+
+        <!-- TOTAL MAKALAH -->
+        <div class="card" style="background:#0a4d73; color:white; padding: 15px; border-radius: 8px; font-size: 14px;">
+            <img src="https://img.icons8.com/ios-filled/50/ffffff/document.png" alt="Makalah">
+            Total Makalah: <span id="totalMakalah">0</span>
+        </div>
+
+    </div>
+</section>
+
+<!-- FORM KARYAWAN -->
+<section id="formKaryawan" class="hidden">
+    <h2>Form Input Karyawan</h2>
+    <!-- Input Hidden untuk menyimpan Index Karyawan yang akan diedit -->
+    <input type="hidden" id="editIndexKaryawan">
+    <input type="text" id="nama" placeholder="Nama Karyawan">
+    <input type="text" id="jabatan" placeholder="Jabatan">
+    <input type="text" id="alamat" placeholder="Alamat">
+    <button onclick="simpanDataKaryawan()">Simpan Karyawan</button>
+</section>
+
+<!-- DATA KARYAWAN -->
+<section id="dataKaryawan" class="hidden">
+    <h2>Data Karyawan</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>Jabatan</th>
+                <th>Alamat</th>
+                <th></th> <!-- Kolom untuk Edit dan Hapus -->("
+            </tr>
+        </thead>
+        <tbody id="tabelKaryawan"></tbody>
+    </table>
+</section>
+
+<!-- FORM MAKALAH -->
+<section id="formMakalah" class="hidden">
+    <h2>Input Makalah</h2>
+    <input type="hidden" id="editIndexMakalah">
+    <input type="text" id="judul" placeholder="Judul Makalah">
+    <input type="text" id="penulis" placeholder="Nama Penulis">
+    <textarea id="isi" placeholder="Isi Makalah"></textarea>
+    <input type="file" id="fileMakalah" accept=".pdf,.doc,.docx">
+    <button onclick="simpanMakalah()">Simpan Makalah</button>
+
+    <h3>Daftar Makalah</h3>
+    <ul id="daftarMakalah"></ul>
+</section>
+
+</div>
+
+<script>
+// ===== LOGIC KARYAWAN =====
+let dataKaryawan = JSON.parse(localStorage.getItem("karyawan")) || [];
+
+function showSection(id) {
+    document.querySelectorAll("section").forEach(sec => sec.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function simpanDataKaryawan() {
+    let nama = document.getElementById("nama").value.trim();
+    let jabatan = document.getElementById("jabatan").value.trim();
+    let alamat = document.getElementById("alamat").value.trim();
+
+    if (nama === "" || jabatan === "" || alamat === "") {
+        alert("Semua kolom wajib diisi!");
+        return;
+    }
+
+    // Ambil index untuk edit, jika ada
+    let editIndex = document.getElementById("editIndexKaryawan").value;
+    if (editIndex !== "") {
+        // Edit data karyawan yang sudah ada
+        dataKaryawan[editIndex] = { nama, jabatan, alamat };
+    } else {
+        // Menambah data karyawan baru
+        dataKaryawan.push({ nama, jabatan, alamat });
+    }
+
+    // Simpan data karyawan ke localStorage
+    localStorage.setItem("karyawan", JSON.stringify(dataKaryawan));
+    tampilDataKaryawan();
+
+    // Reset form input karyawan
+    document.getElementById("nama").value = "";
+    document.getElementById("jabatan").value = "";
+    document.getElementById("alamat").value = "";
+    document.getElementById("editIndexKaryawan").value = "";
+    showSection("dataKaryawan");
+}
+
+function tampilDataKaryawan() {
+    let tabel = document.getElementById("tabelKaryawan");
+    tabel.innerHTML = "";
+    dataKaryawan.forEach((d, i) => {
+        tabel.innerHTML += `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${d.nama}</td>
+            <td>${d.jabatan}</td>
+            <td>${d.alamat}</td>
+            <td>
+                <button onclick="editKaryawan(${i})">Edit</button>
+                <button onclick="hapusKaryawan(${i})">Hapus</button>
+            </td>
+        </tr>`;
+    });
+    document.getElementById("totalKaryawan").innerText = dataKaryawan.length;
+}
+
+// Fungsi Edit Karyawan
+function editKaryawan(index) {
+    let karyawan = dataKaryawan[index];
+    document.getElementById("nama").value = karyawan.nama;
+    document.getElementById("jabatan").value = karyawan.jabatan;
+    document.getElementById("alamat").value = karyawan.alamat;
+    document.getElementById("editIndexKaryawan").value = index; // Menyimpan index untuk edit
+    showSection("formKaryawan");
+}
+
+// Fungsi Hapus Karyawan
+function hapusKaryawan(index) {
+    if (confirm("Apakah Anda yakin ingin menghapus karyawan ini?")) {
+        dataKaryawan.splice(index, 1);
+        localStorage.setItem("karyawan", JSON.stringify(dataKaryawan));
+        tampilDataKaryawan();
+    }
+}
+
+// Tampilkan data karyawan saat pertama kali halaman dibuka
+window.onload = function () {
+    tampilDataKaryawan();
+};
+
+// ===== LOGIC MAKALAH =====
+let dataMakalah = JSON.parse(localStorage.getItem("makalah")) || [];
+
+function simpanMakalah(){
+    let judul=document.getElementById("judul").value.trim();
+    let penulis=document.getElementById("penulis").value.trim();
+    let isi=document.getElementById("isi").value.trim();
+    let fileInput=document.getElementById("fileMakalah");
+    let editIndex = document.getElementById("editIndexMakalah").value;
+
+    if(judul==="" || penulis==="" || isi===""){
+        alert("Judul, penulis, dan isi wajib diisi!");
+        return ;
+    }
+
+    if(fileInput.files.length > 0) {
+        let file = fileInput.files[0];
+        let fileReader = new FileReader();
+        
+        fileReader.onload = function(e) {
+            // Menyimpan data makalah dalam format object
+            let makalah = {
+                judul: judul,
+                penulis: penulis,
+                isi: isi,
+                file: file.name,  // Menyimpan nama file sebagai identifier
+                fileUrl: e.target.result  // Menyimpan file dalam bentuk data URL
+            };
+
+            if (editIndex !== "") {
+                // Edit makalah yang sudah ada
+                dataMakalah[editIndex] = makalah;
+            } else {
+                // Tambah makalah baru
+                dataMakalah.push(makalah);
+            }
+
+            // Menyimpan data makalah ke localStorage
+            localStorage.setItem("makalah", JSON.stringify(dataMakalah));
+            tampilMakalah();
+            showSection("dataMakalah");
+
+            // Reset form makalah
+            document.getElementById("judul").value = "";
+            document.getElementById("penulis").value = "";
+            document.getElementById("isi").value = "";
+            document.getElementById("fileMakalah").value = "";
+            document.getElementById("editIndexMakalah").value = "";
+        };
+
+        // Membaca file yang dipilih oleh pengguna
+        fileReader.readAsDataURL(file);
+    } else {
+        alert("File makalah harus diunggah!");
+    }
+}
+
+function tampilMakalah() {
+    let daftarMakalah = document.getElementById("daftarMakalah");
+    daftarMakalah.innerHTML = "";
+
+    dataMakalah.forEach((makalah, index) => {
+        daftarMakalah.innerHTML += `
+            <li>
+                <strong>Judul:</strong> ${makalah.judul}<br>
+                <strong>Penulis:</strong> ${makalah.penulis}<br>
+                <strong>Isi:</strong> ${makalah.isi}<br>
+                <strong>File:</strong> <a href="${makalah.fileUrl}" target="_blank">${makalah.file}</a><br>
+                <button onclick="editMakalah(${index})">Edit</button>
+                <button onclick="hapusMakalah(${index})">Hapus</button>
+            </li>
+        `;
+    });
+
+    document.getElementById("totalMakalah").innerText = dataMakalah.length;
+}
+
+function editMakalah(index) {
+    let makalah = dataMakalah[index];
+    document.getElementById("judul").value = makalah.judul;
+    document.getElementById("penulis").value = makalah.penulis;
+    document.getElementById("isi").value = makalah.isi;
+    document.getElementById("editIndexMakalah").value = index;
+    showSection("formMakalah");
+}
+
+function hapusMakalah(index) {
+    if (confirm("Apakah Anda yakin ingin menghapus makalah ini?")) {
+        dataMakalah.splice(index, 1);
+        localStorage.setItem("makalah", JSON.stringify(dataMakalah));
+        tampilMakalah();
+    }
+}
+
+// Tampilkan makalah yang ada di localStorage saat pertama kali buka halaman
+window.onload = function() {
+    tampilDataKaryawan();
+    tampilMakalah();
+};
+</script>
+
+</body>
+</html>
